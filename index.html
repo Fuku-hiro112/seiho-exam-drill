@@ -297,16 +297,18 @@ function show(){
   $('qcat').textContent=chLabel(q[1]);
   $('qpos').textContent=(pos+1)+' / '+order.length;
   $('meter').style.width=(pos/order.length*100)+'%';
-  b.innerHTML='<p class="q">'+q[2]+'</p><div class="opts'+(tf?' tf':'')+'">'+q[3].map((o,k)=>'<button class="op" data-k="'+k+'">'+(tf?'':'<span class="k">'+'アイウエ'[k]+'</span>')+'<span>'+o+'</span></button>').join('')+'</div><div id="fb"></div>';
+  const perm=tf?[0,1]:shuffle(q[3].map((o,k)=>k));
+  b.innerHTML='<p class="q">'+q[2]+'</p><div class="opts'+(tf?' tf':'')+'">'+perm.map((k,p)=>'<button class="op" data-k="'+k+'" data-p="'+p+'">'+(tf?'':'<span class="k">'+'アイウエ'[p]+'</span>')+'<span>'+q[3][k]+'</span></button>').join('')+'</div><div id="fb"></div>';
   b.querySelectorAll('.op').forEach(el=>el.onclick=()=>answer(i,+el.dataset.k));
 }
 function answer(i,k){
   const q=Q[i],ok=k===q[4],bs=$('qbody').querySelectorAll('.op');
-  bs.forEach((el,n)=>{el.disabled=true;if(n===q[4])el.classList.add('ok');else if(n===k)el.classList.add('ng');else el.classList.add('dim')});
+  let cp=0;
+  bs.forEach(el=>{const n=+el.dataset.k;el.disabled=true;if(n===q[4]){el.classList.add('ok');cp=+el.dataset.p}else if(n===k)el.classList.add('ng');else el.classList.add('dim')});
   st.seen[i]=ok?1:0;if(ok)delete st.miss[i];else st.miss[i]=1;save();
   sess.n++;if(ok)sess.ok++;
   $('sess').textContent='今回 '+sess.n+'問中 '+sess.ok+'問正解';
-  $('fb').innerHTML='<div class="ex'+(ok?'':' bad')+'"><strong>'+(ok?'正解':'不正解　答え：'+(q[3]===TF?q[3][q[4]]:'アイウエ'[q[4]]))+'</strong>'+q[5]+'</div><button class="btn" id="nx">次の問題 →</button>';
+  $('fb').innerHTML='<div class="ex'+(ok?'':' bad')+'"><strong>'+(ok?'正解':'不正解　答え：'+(q[3]===TF?q[3][q[4]]:'アイウエ'[cp]))+'</strong>'+q[5]+'</div><button class="btn" id="nx">次の問題 →</button>';
   $('nx').onclick=()=>{pos++;show();const c=document.querySelector('.card').getBoundingClientRect();if(c.top<70)window.scrollBy({top:c.top-70,behavior:sm()})};
   const r=$('nx').getBoundingClientRect(),vh=window.innerHeight-(innerWidth<=760?80:16);
   if(r.bottom>vh)window.scrollBy({top:r.bottom-vh,behavior:sm()});
